@@ -60,6 +60,11 @@ fun ScoreBoard(
         mutableIntStateOf(0)
     }
 
+    // Points that the next team will receive.
+    var pointsToAdd by remember {
+        mutableIntStateOf(1)
+    }
+
     val gameFinished = team1Score >= 12 || team2Score >= 12
 
     Column(
@@ -70,6 +75,7 @@ fun ScoreBoard(
         verticalArrangement = Arrangement.Center
     ) {
 
+        // Scores
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
@@ -88,13 +94,16 @@ fun ScoreBoard(
                 Button(
                     onClick = {
                         if (!gameFinished) {
-                            team1Score++
+                            team1Score += pointsToAdd
+
+                            // Return to normal +1 after scoring
+                            pointsToAdd = 1
                         }
                     },
                     enabled = !gameFinished,
                     modifier = Modifier.padding(top = 16.dp)
                 ) {
-                    Text("Team 1 +1")
+                    Text("Team 1 +$pointsToAdd")
                 }
             }
 
@@ -111,15 +120,35 @@ fun ScoreBoard(
                 Button(
                     onClick = {
                         if (!gameFinished) {
-                            team2Score++
+                            team2Score += pointsToAdd
+
+                            // Return to normal +1 after scoring
+                            pointsToAdd = 1
                         }
                     },
                     enabled = !gameFinished,
                     modifier = Modifier.padding(top = 16.dp)
                 ) {
-                    Text("Team 2 +1")
+                    Text("Team 2 +$pointsToAdd")
                 }
             }
+        }
+
+        // Truco button
+        Button(
+            onClick = {
+                pointsToAdd = when (pointsToAdd) {
+                    1 -> 3
+                    3 -> 6
+                    6 -> 9
+                    9 -> 12
+                    else -> 1
+                }
+            },
+            enabled = !gameFinished,
+            modifier = Modifier.padding(top = 32.dp)
+        ) {
+            Text("Truco! ($pointsToAdd)")
         }
 
         // Winner
@@ -141,6 +170,7 @@ fun ScoreBoard(
                 onClick = {
                     team1Score = 0
                     team2Score = 0
+                    pointsToAdd = 1
                 },
                 modifier = Modifier.padding(top = 16.dp)
             ) {
