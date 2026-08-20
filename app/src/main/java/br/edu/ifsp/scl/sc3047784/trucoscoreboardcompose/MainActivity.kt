@@ -60,12 +60,14 @@ fun ScoreBoard(
         mutableIntStateOf(0)
     }
 
-    // Points that the next team will receive.
     var pointsToAdd by remember {
         mutableIntStateOf(1)
     }
 
     val gameFinished = team1Score >= 12 || team2Score >= 12
+
+    // True when either team is on hand 11
+    val hand11 = team1Score == 11 || team2Score == 11
 
     Column(
         modifier = modifier
@@ -95,8 +97,6 @@ fun ScoreBoard(
                     onClick = {
                         if (!gameFinished) {
                             team1Score += pointsToAdd
-
-                            // Return to normal +1 after scoring
                             pointsToAdd = 1
                         }
                     },
@@ -121,8 +121,6 @@ fun ScoreBoard(
                     onClick = {
                         if (!gameFinished) {
                             team2Score += pointsToAdd
-
-                            // Return to normal +1 after scoring
                             pointsToAdd = 1
                         }
                     },
@@ -132,6 +130,22 @@ fun ScoreBoard(
                     Text("Team 2 +$pointsToAdd")
                 }
             }
+        }
+
+        // Hand 11 message
+        if (hand11 && !gameFinished) {
+
+            val teamOnHand11 = if (team1Score == 11) {
+                "Team 1"
+            } else {
+                "Team 2"
+            }
+
+            Text(
+                text = "$teamOnHand11 is on hand 11!",
+                fontSize = 24.sp,
+                modifier = Modifier.padding(top = 24.dp)
+            )
         }
 
         // Truco button
@@ -145,13 +159,13 @@ fun ScoreBoard(
                     else -> 1
                 }
             },
-            enabled = !gameFinished,
-            modifier = Modifier.padding(top = 32.dp)
+            enabled = !gameFinished && !hand11,
+            modifier = Modifier.padding(top = 24.dp)
         ) {
             Text("Truco! ($pointsToAdd)")
         }
 
-        // Winner
+        // Winner message
         if (gameFinished) {
 
             val winner = if (team1Score >= 12) {
@@ -165,17 +179,18 @@ fun ScoreBoard(
                 fontSize = 28.sp,
                 modifier = Modifier.padding(top = 32.dp)
             )
+        }
 
-            Button(
-                onClick = {
-                    team1Score = 0
-                    team2Score = 0
-                    pointsToAdd = 1
-                },
-                modifier = Modifier.padding(top = 16.dp)
-            ) {
-                Text("Reset Game")
-            }
+        // Reset button - always visible
+        Button(
+            onClick = {
+                team1Score = 0
+                team2Score = 0
+                pointsToAdd = 1
+            },
+            modifier = Modifier.padding(top = 16.dp)
+        ) {
+            Text("Reset Game")
         }
     }
 }
